@@ -4,13 +4,58 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f2eb">
+    <meta name="flipplay-api-base-url" content="http://127.0.0.1:8000/api">
     <title>FlipPlay — katalog Anime & Manga</title>
     <link rel="stylesheet" href="./css/style.css">
     <script type="module" src="./js/app.js"></script>
 </head>
 <body>
     <div id="app">
-        <p class="boot-message" role="status">Memuat FlipPlay...</p>
+        <header class="site-header" id="site-header">
+            <div class="header-inner">
+                <a class="wordmark" href="#/" aria-label="FlipPlay, kembali ke katalog">FlipPlay</a>
+                <button class="menu-toggle" id="menu-toggle" type="button"
+                    aria-expanded="false" aria-controls="primary-navigation">
+                    <span class="menu-toggle-line"></span>
+                    <span class="menu-toggle-line"></span>
+                    <span class="menu-toggle-line"></span>
+                    <span class="sr-only">Buka navigasi</span>
+                </button>
+                <nav class="navigation" id="primary-navigation" aria-label="Navigasi utama">
+                    <a class="nav-link" href="#/">Katalog</a>
+                </nav>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <section class="page-width" aria-label="Halaman sedang dimuat">
+                <p class="boot-message" role="status">Memuat FlipPlay...</p>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="page-width footer-grid">
+                <section class="footer-brand" aria-labelledby="footer-title">
+                    <a class="wordmark" id="footer-title" href="#/">FlipPlay</a>
+                    <p>Satu tempat untuk menjelajahi Anime, Manga, dan cerita yang berikutnya.</p>
+                </section>
+                <nav class="footer-links" aria-label="Tautan footer">
+                    <p class="footer-heading">Jelajahi</p>
+                    <a href="#/">Katalog</a>
+                    <a href="#/register">Daftar akun</a>
+                    <a href="#/login">Masuk</a>
+                </nav>
+                <section class="footer-contact" aria-labelledby="footer-contact-title">
+                    <p class="footer-heading" id="footer-contact-title">Kontak</p>
+                    <a href="mailto:hello@flipplay.test">hello@flipplay.test</a>
+                    <p>Universitas Muhammadiyah Malang</p>
+                </section>
+            </div>
+            <div class="page-width footer-bottom">
+                <p>&copy; 2026 FlipPlay.</p>
+                <p>Anime · Manga · Koleksi</p>
+            </div>
+        </footer>
     </div>
 </body>
 </html>

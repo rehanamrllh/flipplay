@@ -142,11 +142,12 @@ export function mediaCard(media, { showActions = false, onEdit, onDelete } = {})
 
 function header(onLogout) {
     const { token, role, name } = getSession();
-    const bar = el('header', 'site-header');
-    const inner = el('div', 'header-inner');
-    const nav = el('nav', 'navigation');
-    nav.setAttribute('aria-label', 'Navigasi utama');
-    nav.append(link('Katalog', '#/', 'nav-link'));
+    const bar = document.querySelector('#site-header');
+    const inner = bar?.querySelector('.header-inner');
+    const nav = bar?.querySelector('#primary-navigation');
+    if (!bar || !inner || !nav) return el('header', 'site-header');
+
+    nav.replaceChildren(link('Katalog', '#/', 'nav-link'));
 
     if (token && role === 'creator') {
         nav.append(link('Creator Studio', '#/creator/studio', 'nav-link'));
@@ -161,13 +162,26 @@ function header(onLogout) {
         nav.append(link('Masuk', '#/login', 'nav-link'), link('Daftar', '#/register', 'button button-small'));
     }
 
-    inner.append(link('FlipPlay', '#/', 'wordmark'), nav);
-    bar.append(inner);
+    const menuToggle = bar.querySelector('#menu-toggle');
+    if (menuToggle) {
+        const closeMenu = () => {
+            nav.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        };
+        menuToggle.onclick = () => {
+            const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+            menuToggle.setAttribute('aria-expanded', String(open));
+            nav.classList.toggle('is-open', open);
+        };
+        nav.querySelectorAll('a').forEach((item) => item.addEventListener('click', closeMenu));
+    }
+
     return bar;
 }
 
 export function layout(app, main, onLogout) {
-    const shell = el('div', 'site-shell');
-    shell.append(header(onLogout), main);
-    app.replaceChildren(shell);
+    header(onLogout);
+    const oldMain = app.querySelector('#main-content');
+    if (oldMain) oldMain.replaceWith(main);
+    main.id = 'main-content';
 }
