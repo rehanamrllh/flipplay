@@ -9,9 +9,9 @@
     --ink: #24231f;
     --muted: #77756e;
     --line: #d7d1c5;
-    --accent: #bd4d37;
-    --accent-dark: #943a2a;
-    --olive: #65704e;
+    --accent: #315b73;
+    --accent-dark: #21445a;
+    --olive: #737b5b;
     --white: #fffefa;
 }
 
@@ -235,13 +235,22 @@ textarea.contact-control { resize: vertical; }
     aspect-ratio: .79;
     place-items: center;
     overflow: hidden;
-    background: var(--paper-deep);
+    background:
+        linear-gradient(145deg, rgba(49, 91, 115, .08), rgba(115, 123, 91, .12)),
+        var(--paper-deep);
 }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
 .cover-fallback {
-    color: #a39d8d;
-    font: 3.4rem Georgia, "Times New Roman", serif;
-    letter-spacing: -.1em;
+    display: grid;
+    width: 72px;
+    height: 72px;
+    place-items: center;
+    border: 1px solid rgba(49, 91, 115, .28);
+    border-radius: 50%;
+    color: var(--accent-dark);
+    background: rgba(255, 254, 250, .72);
+    font: 400 1.25rem Georgia, "Times New Roman", serif;
+    letter-spacing: .08em;
 }
 .media-info { padding: 14px 0 17px; }
 .card-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .69rem; text-transform: uppercase; }
@@ -255,6 +264,75 @@ textarea.contact-control { resize: vertical; }
 }
 .media-genre, .media-count { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
 .card-actions { display: flex; gap: 8px; padding: 0 0 15px; }
+.button-favorite { width: 100%; border-color: var(--line); background: var(--white); color: var(--accent-dark); }
+.button-favorite:hover:not(:disabled) { border-color: var(--accent); background: #edf3f5; color: var(--accent-dark); }
+.button-favorite.is-favorite { border-color: #9db3be; background: #edf3f5; color: var(--accent-dark); }
+.collection-page { padding-top: 52px; padding-bottom: 84px; }
+.collection-grid { margin-top: 24px; }
+.media-detail-backdrop {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(36, 35, 31, .48);
+}
+.media-detail {
+    position: relative;
+    display: grid;
+    width: min(760px, 100%);
+    max-height: calc(100vh - 48px);
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    overflow: auto;
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow: 0 24px 70px rgba(36, 35, 31, .22);
+}
+.detail-close {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 1.25rem;
+}
+.detail-cover {
+    min-height: 430px;
+    background: var(--paper-deep);
+}
+.detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.detail-cover-fallback {
+    display: grid;
+    place-items: center;
+    padding: 30px;
+    background:
+        linear-gradient(145deg, rgba(49, 91, 115, .10), rgba(115, 123, 91, .16)),
+        var(--paper-deep);
+    color: var(--accent-dark);
+    font: 400 clamp(2rem, 5vw, 4rem)/1 Georgia, "Times New Roman", serif;
+    text-align: center;
+}
+.detail-content {
+    display: flex;
+    min-height: 430px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding: 44px 38px;
+}
+.detail-content h2 {
+    margin: 12px 0 18px;
+    font: 400 2.5rem/1.05 Georgia, "Times New Roman", serif;
+}
+.detail-genre, .detail-count, .detail-users { color: var(--muted); }
+.detail-users { margin-bottom: 22px; font-size: .82rem; }
 
 .button {
     display: inline-flex;
@@ -411,6 +489,14 @@ textarea.contact-control { resize: vertical; }
     .media-title { font-size: 1.08rem; }
     .contact-section { margin-bottom: 48px; padding: 36px 18px; }
     .contact-copy h2 { font-size: 2rem; }
+    .media-detail-backdrop { align-items: end; padding: 10px; }
+    .media-detail {
+        max-height: calc(100vh - 20px);
+        grid-template-columns: 1fr;
+    }
+    .detail-cover { min-height: 220px; height: 220px; }
+    .detail-content { min-height: 260px; padding: 28px 22px; }
+    .detail-content h2 { font-size: 2rem; }
     .footer-grid { grid-template-columns: 1fr; gap: 28px; padding-top: 36px; }
     .footer-bottom { align-items: flex-start; flex-direction: column; justify-content: center; gap: 4px; }
     .footer-bottom p { margin: 2px 0; }

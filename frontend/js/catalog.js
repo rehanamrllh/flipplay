@@ -1,9 +1,10 @@
-import { apiFetch, takeNotice } from './api.js';
+import { apiFetch, getSession, takeNotice } from './api.js';
 import {
     actionButton,
     el,
     layout,
     mediaCard,
+    openMediaDetail,
     reportRequestError,
     setStatus,
     statusMessage,
@@ -99,6 +100,48 @@ export function renderHome(app, onLogout) {
     const grid = el('div', 'media-grid');
     const pagination = el('div', 'pagination');
     let visibleItems = [];
+    const { id: userId } = getSession();
+    let favoriteIds = new Set();
+
+    async function loadFavorites() {
+        if (!userId) return;
+        try {
+            const result = await apiFetch(`/users/${userId}/collection`);
+            const media = Array.isArray(result?.data?.media?.data)
+                ? result.data.media.data
+                : Array.isArray(result?.data?.media)
+                    ? result.data.media
+                    : [];
+            favoriteIds = new Set(media.map((item) => item.id));
+            applyCatalogFilters();
+        } catch (error) {
+            if (error.status !== 401) console.warn(error.message);
+        }
+    }
+
+    async function toggleFavorite(media, savedOverride) {
+        if (!userId) {
+            window.location.hash = '#/login';
+            return false;
+        }
+        const saved = typeof savedOverride === 'boolean'
+            ? savedOverride
+            : favoriteIds.has(media.id);
+        try {
+            await apiFetch(`/users/${userId}/collection/${media.id}`, {
+                method: saved ? 'DELETE' : 'POST',
+            });
+            if (saved) favoriteIds.delete(media.id);
+            else favoriteIds.add(media.id);
+            applyCatalogFilters();
+            return !saved;
+        } catch (error) {
+            setStatus(status, error.status === 409
+                ? 'Media sudah tersimpan di koleksi.'
+                : error.message || 'Gagal memperbarui koleksi.', 'error');
+            return saved;
+        }
+    }
 
     function applyCatalogFilters() {
         const keyword = searchInput.value.trim().toLowerCase();
@@ -109,7 +152,12 @@ export function renderHome(app, onLogout) {
                 || media.genre?.toLowerCase().includes(keyword);
             return matchesType && matchesText;
         });
-        grid.replaceChildren(...filtered.map((media) => mediaCard(media)));
+        grid.replaceChildren(...filtered.map((media) => mediaCard(media, {
+            onDetail: (item) => openMediaDetail(item, {
+                isFavorite: favoriteIds.has(item.id),
+                onFavorite: userId ? toggleFavorite : undefined,
+            }),
+        })));
         setStatus(status, filtered.length
             ? ''
             : 'Tidak ada media yang cocok dengan pencarian atau filter.');
@@ -141,7 +189,7 @@ export function renderHome(app, onLogout) {
     contactCopy.append(
         el('p', 'eyebrow', 'Hubungi FlipPlay'),
         el('h2', '', 'Punya cerita atau saran untuk katalog?'),
-        el('p', '', 'Kirimi pesan singkat. Form ini menunjukkan alur interaksi dan validasi di sisi frontend.'),
+        el('p', '', 'Kirim pesan singkat, ide, atau masukan tentang pengalamanmu menggunakan FlipPlay.'),
     );
     const contactForm = el('form', 'contact-form');
     contactForm.noValidate = true;
@@ -194,4 +242,49 @@ export function renderHome(app, onLogout) {
             applyCatalogFilters();
         },
     });
+    loadFavorites();
+}
+
+export async function renderCollection(app, onLogout) {
+    const { id: userId, name } = getSession();
+    const main = el('main', 'page-width collection-page');
+    const heading = el('section', 'studio-heading');
+    heading.append(
+        el('p', 'eyebrow', 'FlipPlay · Koleksi pribadi'),
+        el('h1', '', name ? `Koleksi ${name}.` : 'Koleksi favoritmu.'),
+        el('p', '', 'Media yang sudah kamu simpan dari katalog FlipPlay.'),
+    );
+
+    const status = statusMessage('Memuat koleksi…');
+    const grid = el('div', 'media-grid collection-grid');
+    main.append(heading, status, grid);
+    layout(app, main, onLogout);
+
+    try {
+        const result = await apiFetch(`/users/${userId}/collection`);
+        const items = Array.isArray(result?.data?.media?.data)
+            ? result.data.media.data
+            : Array.isArray(result?.data?.media)
+                ? result.data.media
+                : [];
+        grid.replaceChildren(...items.map((media) => mediaCard(media, {
+            onDetail: (item) => openMediaDetail(item, {
+                isFavorite: true,
+                onFavorite: async (detailItem) => {
+                try {
+                    await apiFetch(`/users/${userId}/collection/${detailItem.id}`, { method: 'DELETE' });
+                    await renderCollection(app, onLogout);
+                    document.querySelector('.media-detail-backdrop')?.remove();
+                    return false;
+                } catch (error) {
+                    setStatus(status, error.message || 'Gagal menghapus media dari koleksi.', 'error');
+                    return true;
+                }
+                },
+            }),
+        })));
+        setStatus(status, items.length ? '' : 'Belum ada media favorit. Tambahkan media dari katalog.');
+    } catch (error) {
+        reportRequestError(status, error);
+    }
 }

@@ -57,6 +57,8 @@ mengizinkan origin frontend.
 |---|---|---|
 | Creator | `rehan@example.com` | `password` |
 | User | `aceng@example.com` | `password` |
+| User | `nisa@example.com` | `password` |
+| User | `bima@example.com` | `password` |
 
 Registrasi frontend selalu membuat role `user`; role tidak dapat dipilih lewat
 form.
@@ -73,6 +75,8 @@ form.
 - Creator dapat menambah media dengan upload cover, mengubah detail atau cover,
   serta menghapus media. Cover dikirim sebagai `FormData`; saat edit frontend
   memakai method spoofing `_method=PATCH`.
+- Pengguna login dapat menyimpan atau menghapus media favorit melalui koleksi
+  pengguna dan membuka halaman `/koleksi` untuk melihat seluruh media favoritnya.
 - Error validasi ditampilkan per field. Respons 401 mengakhiri sesi dan
   mengarahkan ke login; akses 403 menampilkan pesan tanpa membuat halaman crash.
 - Logout memanggil `/api/auth/logout` dan menghapus sesi lokal.

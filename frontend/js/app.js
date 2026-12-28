@@ -1,5 +1,5 @@
 import { renderAuth } from './auth.js';
-import { renderHome } from './catalog.js';
+import { renderHome, renderCollection } from './catalog.js';
 import { renderStudio } from './creator.js';
 import { apiFetch, clearSession, getSession, setNotice } from './api.js';
 
@@ -31,6 +31,14 @@ function render() {
 
     if (route === '/login' || route === '/register') renderAuth(app, route.slice(1), logout);
     else if (route === '/creator/studio') renderStudio(app, logout);
+    else if (route === '/koleksi') {
+        if (!token) {
+            setNotice('Masuk terlebih dahulu untuk membuka koleksi favoritmu.');
+            window.location.hash = '#/login';
+            return;
+        }
+        renderCollection(app, logout);
+    }
     else renderHome(app, logout);
 }
 

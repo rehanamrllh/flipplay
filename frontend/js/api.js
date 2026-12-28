@@ -3,6 +3,7 @@ import { API_BASE_URL } from './config.js';
 const TOKEN_KEY = 'token';
 const ROLE_KEY = 'userRole';
 const NAME_KEY = 'userName';
+const USER_ID_KEY = 'userId';
 const NOTICE_KEY = 'flipplay.notice';
 
 export class ApiError extends Error {
@@ -19,6 +20,7 @@ export function getSession() {
         token: localStorage.getItem(TOKEN_KEY),
         role: localStorage.getItem(ROLE_KEY),
         name: localStorage.getItem(NAME_KEY),
+        id: localStorage.getItem(USER_ID_KEY),
     };
 }
 
@@ -30,12 +32,14 @@ export function storeSession(result) {
     localStorage.setItem(TOKEN_KEY, result.token);
     localStorage.setItem(ROLE_KEY, result.user.role);
     localStorage.setItem(NAME_KEY, result.user.name || '');
+    localStorage.setItem(USER_ID_KEY, String(result.user.id || ''));
 }
 
 export function clearSession() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(ROLE_KEY);
     localStorage.removeItem(NAME_KEY);
+    localStorage.removeItem(USER_ID_KEY);
 }
 
 export function setNotice(message) {

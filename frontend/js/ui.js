@@ -94,7 +94,13 @@ function imageBlock(media) {
     const cover = el('div', 'cover');
     const url = safeImageUrl(media.image_url);
     if (!url) {
-        cover.append(el('span', 'cover-fallback', 'FP'));
+        const title = (media.title || 'Media')
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((word) => word[0])
+            .join('')
+            .toUpperCase();
+        cover.append(el('span', 'cover-fallback', title));
         return cover;
     }
 
@@ -103,13 +109,19 @@ function imageBlock(media) {
     image.alt = `Cover ${media.title}`;
     image.loading = 'lazy';
     image.addEventListener('error', () => {
-        cover.replaceChildren(el('span', 'cover-fallback', 'FP'));
+        const title = (media.title || 'Media')
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((word) => word[0])
+            .join('')
+            .toUpperCase();
+        cover.replaceChildren(el('span', 'cover-fallback', title));
     }, { once: true });
     cover.append(image);
     return cover;
 }
 
-export function mediaCard(media, { showActions = false, onEdit, onDelete } = {}) {
+export function mediaCard(media, { showActions = false, onEdit, onDelete, onDetail } = {}) {
     const card = el('article', 'media-card');
     const info = el('div', 'media-info');
     const meta = el('div', 'card-meta');
@@ -127,7 +139,13 @@ export function mediaCard(media, { showActions = false, onEdit, onDelete } = {})
     );
     card.append(imageBlock(media), info);
 
-    if (showActions) {
+    if (onDetail) {
+        const detail = actionButton('Lihat detail', 'button button-outline button-small');
+        detail.addEventListener('click', () => onDetail(media));
+        const actions = el('div', 'card-actions');
+        actions.append(detail);
+        card.append(actions);
+    } else if (showActions) {
         const actions = el('div', 'card-actions');
         const edit = actionButton('Ubah', 'button button-outline button-small');
         const remove = actionButton('Hapus', 'button button-text button-small');
@@ -140,6 +158,94 @@ export function mediaCard(media, { showActions = false, onEdit, onDelete } = {})
     return card;
 }
 
+export function openMediaDetail(media, { isFavorite = false, onFavorite } = {}) {
+    document.querySelector('.media-detail-backdrop')?.remove();
+
+    const backdrop = el('div', 'media-detail-backdrop');
+    backdrop.setAttribute('role', 'presentation');
+
+    const dialog = el('section', 'media-detail');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', `Detail ${media.title}`);
+
+    const close = actionButton('×', 'detail-close');
+    close.setAttribute('aria-label', 'Tutup detail media');
+    close.addEventListener('click', () => backdrop.remove());
+
+    const coverArea = el('div', 'detail-cover');
+    const url = safeImageUrl(media.image_url);
+    if (url) {
+        const image = el('img');
+        image.src = url;
+        image.alt = `Cover ${media.title}`;
+        image.addEventListener('error', () => {
+            coverArea.classList.add('detail-cover-fallback');
+            coverArea.textContent = media.title || 'Media';
+        }, { once: true });
+        coverArea.append(image);
+    } else {
+        coverArea.classList.add('detail-cover-fallback');
+        coverArea.textContent = media.title || 'Media';
+    }
+
+    const content = el('div', 'detail-content');
+    content.append(
+        el('p', 'eyebrow', `${media.type || 'Media'} · ${media.release_year || 'Tahun belum tersedia'}`),
+        el('h2', '', media.title || 'Tanpa judul'),
+        el('p', 'detail-genre', media.genre || 'Genre belum tersedia'),
+        el('p', 'detail-count', media.type === 'Manga'
+            ? `${media.chapters || '—'} chapter`
+            : `${media.episodes || '—'} episode`),
+    );
+
+    if (Array.isArray(media.users)) {
+        content.append(el(
+            'p',
+            'detail-users',
+            `${media.users.length} pengguna menyimpan media ini`,
+        ));
+    }
+
+    if (onFavorite) {
+        const favorite = actionButton(
+            isFavorite ? '♥ Hapus dari koleksi' : '♡ Simpan ke koleksi',
+            isFavorite ? 'button button-favorite is-favorite' : 'button button-favorite',
+        );
+        favorite.addEventListener('click', async () => {
+            favorite.disabled = true;
+            const nextFavorite = await onFavorite(media, isFavorite);
+            if (typeof nextFavorite === 'boolean') {
+                favorite.textContent = nextFavorite ? '♥ Hapus dari koleksi' : '♡ Simpan ke koleksi';
+                favorite.className = nextFavorite
+                    ? 'button button-favorite is-favorite'
+                    : 'button button-favorite';
+            }
+            favorite.disabled = false;
+        });
+        content.append(favorite);
+    }
+
+    dialog.append(close, coverArea, content);
+    backdrop.append(dialog);
+    document.body.append(backdrop);
+
+    const closeOnEscape = (event) => {
+        if (event.key === 'Escape') {
+            backdrop.remove();
+            document.removeEventListener('keydown', closeOnEscape);
+        }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) {
+            backdrop.remove();
+            document.removeEventListener('keydown', closeOnEscape);
+        }
+    });
+    close.focus();
+}
+
 function header(onLogout) {
     const { token, role, name } = getSession();
     const bar = document.querySelector('#site-header');
@@ -149,6 +255,9 @@ function header(onLogout) {
 
     nav.replaceChildren(link('Katalog', '#/', 'nav-link'));
 
+    if (token) {
+        nav.append(link('Koleksi', '#/koleksi', 'nav-link'));
+    }
     if (token && role === 'creator') {
         nav.append(link('Creator Studio', '#/creator/studio', 'nav-link'));
     }
