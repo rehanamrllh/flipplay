@@ -25,6 +25,29 @@ resource media menggunakan properti `data`.
 | POST | `/creator/studio/media` | Bearer | `creator` | Membuat media; mendukung upload field `image`. |
 | PATCH | `/creator/studio/media/{id}` | Bearer | `creator` | Mengubah media dan opsional mengganti gambar. |
 | DELETE | `/creator/studio/media/{id}` | Bearer | `creator` | Menghapus media dan file gambarnya. |
+| POST | `/share-links` | Bearer | User terautentikasi | Membuat tautan berbagi untuk `media_id` dengan token acak 40 karakter dan kedaluwarsa 24 jam dari backend. |
+| GET | `/share-links` | Bearer | User terautentikasi | Daftar tautan berbagi milik pengguna (termasuk yang kedaluwarsa sampai dicabut). |
+| GET | `/share-links/{token}` | Tidak | Publik | Membuka tautan berbagi; hanya mengembalikan data media tanpa identitas pembuat. |
+| DELETE | `/share-links/{id}` | Bearer | Pemilik tautan | Mencabut tautan berbagi milik pengguna sehingga tidak dapat dibuka lagi. |
+
+## Tautan berbagi (Share Links)
+
+- `POST /share-links` hanya menerima `media_id` (`integer`, harus ada di tabel
+  `media`). Nilai `token`, `user_id`, atau `expires_at` dari frontend diabaikan.
+- Token dibuat oleh backend minimal 20 karakter (40 karakter acak hex), berlaku
+  24 jam sejak dibuat. Satu media dapat memiliki lebih dari satu tautan.
+- `GET /share-links` hanya menampilkan tautan milik pengguna terautentikasi
+  yang belum dicabut. Tautan yang sudah kedaluwarsa tetap muncul dengan
+  `is_expired: true` sampai dicabut.
+- `GET /share-links/{token}` bersifat publik (tanpa login) dan hanya memuat data
+  media (`id`, `title`, `type`, `genre`, `release_year`, `episodes`, `chapters`,
+  `image_url`), tanpa `name`, `email`, `user_id`, maupun relasi `users`.
+- Tautan yang tidak ditemukan mengembalikan `404`; tautan yang sudah dicabut
+  atau kedaluwarsa mengembalikan `410` tanpa data media.
+- `DELETE /share-links/{id}` memverifikasi kepemilikan. Mencabut tautan milik
+  pengguna lain mengembalikan `403`.
+- Untuk keperluan pengujian, kolom `expires_at` pada tabel `share_links` dapat
+  diubah langsung di database.
 
 ## Data media
 

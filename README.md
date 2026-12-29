@@ -77,6 +77,11 @@ form.
   memakai method spoofing `_method=PATCH`.
 - Pengguna login dapat menyimpan atau menghapus media favorit melalui koleksi
   pengguna dan membuka halaman `/koleksi` untuk melihat seluruh media favoritnya.
+- Pengguna login dapat membuat tautan berbagi media (berlaku 24 jam dengan token
+  acak backend), melihat daftar tautan miliknya di `#/tautan` (termasuk yang
+  sudah kedaluwarsa sampai dicabut), dan mencabut tautan miliknya. Siapa pun
+  dapat membuka tautan publik di `#/share/{token}` tanpa login untuk melihat
+  judul, jenis, dan cover media tanpa informasi pembuat tautan.
 - Error validasi ditampilkan per field. Respons 401 mengakhiri sesi dan
   mengarahkan ke login; akses 403 menampilkan pesan tanpa membuat halaman crash.
 - Logout memanggil `/api/auth/logout` dan menghapus sesi lokal.

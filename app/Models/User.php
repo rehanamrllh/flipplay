@@ -64,4 +64,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(JwtToken::class);
     }
+
+    public function shareLinks(): HasMany
+    {
+        return $this->hasMany(ShareLink::class);
+    }
 }

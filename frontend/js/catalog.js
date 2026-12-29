@@ -1,4 +1,5 @@
 import { apiFetch, getSession, takeNotice } from './api.js';
+import { createShareLink } from './share.js';
 import {
     actionButton,
     el,
@@ -156,6 +157,7 @@ export function renderHome(app, onLogout) {
             onDetail: (item) => openMediaDetail(item, {
                 isFavorite: favoriteIds.has(item.id),
                 onFavorite: userId ? toggleFavorite : undefined,
+                onShare: userId ? (detailItem) => createShareLink(detailItem.id) : undefined,
             }),
         })));
         setStatus(status, filtered.length

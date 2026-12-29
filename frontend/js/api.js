@@ -59,7 +59,7 @@ function expireSession() {
 }
 
 export async function apiFetch(endpoint, options = {}) {
-    const { handleUnauthorized = true, ...requestOptions } = options;
+    const { handleUnauthorized = true, auth = true, ...requestOptions } = options;
     const headers = new Headers(requestOptions.headers || {});
     headers.set('Accept', 'application/json');
 
@@ -70,8 +70,10 @@ export async function apiFetch(endpoint, options = {}) {
         requestOptions.body = JSON.stringify(requestOptions.body);
     }
 
-    const { token } = getSession();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
+    if (auth) {
+        const { token } = getSession();
+        if (token) headers.set('Authorization', `Bearer ${token}`);
+    }
 
     let response;
     try {

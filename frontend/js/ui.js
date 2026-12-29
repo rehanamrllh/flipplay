@@ -158,7 +158,7 @@ export function mediaCard(media, { showActions = false, onEdit, onDelete, onDeta
     return card;
 }
 
-export function openMediaDetail(media, { isFavorite = false, onFavorite } = {}) {
+export function openMediaDetail(media, { isFavorite = false, onFavorite, onShare } = {}) {
     document.querySelector('.media-detail-backdrop')?.remove();
 
     const backdrop = el('div', 'media-detail-backdrop');
@@ -209,14 +209,14 @@ export function openMediaDetail(media, { isFavorite = false, onFavorite } = {}) 
 
     if (onFavorite) {
         const favorite = actionButton(
-            isFavorite ? '♥ Hapus dari koleksi' : '♡ Simpan ke koleksi',
+            isFavorite ? 'Hapus dari koleksi' : '♡ Simpan ke koleksi',
             isFavorite ? 'button button-favorite is-favorite' : 'button button-favorite',
         );
         favorite.addEventListener('click', async () => {
             favorite.disabled = true;
             const nextFavorite = await onFavorite(media, isFavorite);
             if (typeof nextFavorite === 'boolean') {
-                favorite.textContent = nextFavorite ? '♥ Hapus dari koleksi' : '♡ Simpan ke koleksi';
+                favorite.textContent = nextFavorite ? 'Hapus dari koleksi' : '♡ Simpan ke koleksi';
                 favorite.className = nextFavorite
                     ? 'button button-favorite is-favorite'
                     : 'button button-favorite';
@@ -224,6 +224,48 @@ export function openMediaDetail(media, { isFavorite = false, onFavorite } = {}) 
             favorite.disabled = false;
         });
         content.append(favorite);
+    }
+
+    if (onShare) {
+        const shareWrap = el('div', 'detail-share-wrap');
+        const shareBtn = actionButton('Buat tautan berbagi', 'button button-outline button-small');
+        const shareResult = el('div', 'detail-share-result');
+        shareResult.hidden = true;
+
+        shareBtn.addEventListener('click', async () => {
+            shareBtn.disabled = true;
+            shareResult.hidden = true;
+            try {
+                const res = await onShare(media);
+                const token = res?.data?.token;
+                if (token) {
+                    const shareUrl = `${window.location.origin}${window.location.pathname}#/share/${encodeURIComponent(token)}`;
+                    const input = el('input', 'share-url-input');
+                    input.type = 'text';
+                    input.readOnly = true;
+                    input.value = shareUrl;
+                    input.setAttribute('aria-label', 'URL tautan berbagi');
+
+                    const manageLink = link('Kelola di halaman Tautan', '#/tautan', 'inline-link');
+                    manageLink.addEventListener('click', () => backdrop.remove());
+
+                    shareResult.replaceChildren(
+                        el('p', 'share-inline-note', 'Tautan berlaku 24 jam:'),
+                        input,
+                        manageLink,
+                    );
+                    shareResult.hidden = false;
+                }
+            } catch (error) {
+                shareResult.replaceChildren(el('p', 'status-message error', error.message || 'Gagal membuat tautan berbagi.'));
+                shareResult.hidden = false;
+            } finally {
+                shareBtn.disabled = false;
+            }
+        });
+
+        shareWrap.append(shareBtn, shareResult);
+        content.append(shareWrap);
     }
 
     dialog.append(close, coverArea, content);
@@ -257,6 +299,7 @@ function header(onLogout) {
 
     if (token) {
         nav.append(link('Koleksi', '#/koleksi', 'nav-link'));
+        nav.append(link('Tautan', '#/tautan', 'nav-link'));
     }
     if (token && role === 'creator') {
         nav.append(link('Creator Studio', '#/creator/studio', 'nav-link'));
